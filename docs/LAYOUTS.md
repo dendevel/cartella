@@ -5,8 +5,13 @@ looks; Cartella decides what goes into it. The two meet at a small, versioned in
 so layouts can ship with the app or be installed by the user without touching Cartella's
 code.
 
+This page is the reference. For a step-by-step guide to writing a new layout, see
+[CREATING-LAYOUTS.md](CREATING-LAYOUTS.md).
+
 - Built-in layout: [`backend/layouts/cartella-classic/`](../backend/layouts/cartella-classic/)
-- Smallest possible layout, useful as a starting point:
+- Commented example to copy (one column, photo, cover letter):
+  [`docs/examples/layouts/example-starter/`](examples/layouts/example-starter/)
+- Smallest possible layout (CV only, used by the tests):
   [`backend/src/__tests__/fixtures/layouts/test-plain/`](../backend/src/__tests__/fixtures/layouts/test-plain/)
 - Code: [`backend/src/layouts/`](../backend/src/layouts/) (manifest schema, discovery,
   `main.tex` generator, compiling, installing)
@@ -190,11 +195,14 @@ arguments) need a new version.
 
 ## 7. Writing a layout
 
-1. Copy `test-plain` (minimal) or `cartella-classic` (full) into `<data dir>/layouts/`
-   under a new folder name, and set the same `id` in `layout.json`.
+See [CREATING-LAYOUTS.md](CREATING-LAYOUTS.md) for the full guide. In short:
+
+1. Copy [`example-starter`](examples/layouts/example-starter/) (or `cartella-classic`
+   for two columns) into `<data dir>/layouts/` under a new folder name, and set the same
+   `id` in `layout.json`.
 2. Rename the class files and the `documents` entries to match.
 3. Open "CV designs", pick the layout and use the live preview while you edit the
-   classes; the page reloads the layout on every preview.
+   classes; every preview compiles the current files.
 4. To share it, zip the folder; others install it with "Install layout…".
 
 The visual CV editor's HTML preview always approximates "Cartella Classic"; the
