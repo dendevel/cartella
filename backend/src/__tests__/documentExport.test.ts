@@ -11,7 +11,7 @@ import { minimalCv } from './fixtures/cvFixtures.js';
 
 // Real `latexmk` compiles are involved for any bundle including `cv`/
 // `coverLetter` -- slow (multiple seconds each), so kept to the small,
-// representative set the task calls for (see backlog F3/F4): (a) implicit
+// representative set: (a) implicit
 // bundle, CV only (no cover letter); (b) implicit bundle, CV + cover letter;
 // (c) a custom bundle with an attachment + CV (no extra latexmk cost beyond
 // the CV itself); plus the 404/422 edge cases, which involve no latexmk

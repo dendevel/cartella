@@ -92,7 +92,7 @@ The repository is an npm workspace:
 | `backend/layouts/` | Built-in CV/cover-letter layouts (see [docs/LAYOUTS.md](docs/LAYOUTS.md)) |
 | `packages/shared/` | Types and helpers shared by frontend and backend |
 | `desktop/` | Electron shell, packaging with electron-builder, TinyTeX staging |
-| `docs/` | Installation guides, [desktop build notes](docs/DESKTOP-APPS.md), [backlog](docs/BACKLOG.md) |
+| `docs/` | Installation guides, [desktop build notes](docs/DESKTOP-APPS.md), [layout guide](docs/LAYOUTS.md) |
 
 ### Requirements
 
@@ -126,6 +126,12 @@ npm run typecheck
 Releases are built by GitHub Actions ([`release-apps.yml`](.github/workflows/release-apps.yml))
 whenever a GitHub release is published. To build locally, see
 [docs/DESKTOP-APPS.md](docs/DESKTOP-APPS.md).
+
+## Contributing and security
+
+Bugs, ideas and planned work are tracked in [GitHub issues](https://github.com/dendevel/cartella/issues).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute, and [SECURITY.md](SECURITY.md)
+for how to report a vulnerability privately.
 
 ## About the name
 
