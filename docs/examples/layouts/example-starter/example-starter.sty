@@ -1,0 +1,89 @@
+% -----------------------------------------------------------------------------
+% example-starter.sty -- shared parts of the "Example: Starter" layout
+%
+% Part of Cartella. Copyright (C) 2026 dendevel.
+% SPDX-License-Identifier: AGPL-3.0-or-later
+%
+% A small but complete layout for the Cartella layout interface, API
+% version 1 (docs/LAYOUTS.md), written as a starting point for new layouts
+% (docs/CREATING-LAYOUTS.md). Loaded by both classes after they have stored
+% their language option in \es@language.
+%
+% Every internal macro uses the prefix "es@" so it cannot clash with LaTeX
+% or with another package. Pick your own prefix when you copy this file.
+% -----------------------------------------------------------------------------
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{example-starter}[2026/11/23 Example starter layout: shared parts]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage[english,ngerman]{babel}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{enumitem}
+
+% Cartella passes ngerman or english; babel loads both, this picks one.
+\AtBeginDocument{\expandafter\selectlanguage\expandafter{\es@language}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3em}
+% Narrow columns and long German compounds: rather loose than overfull.
+\tolerance=9999
+\emergencystretch=3em
+
+% --- Colour slots ------------------------------------------------------------
+% One \definecolor per slot in layout.json, named cartella-<key>. Cartella
+% writes these lines again right after \documentclass with the selected
+% theme; the values here only matter when you compile a main.tex by hand.
+\definecolor{cartella-accent}{HTML}{2B6CB0}
+\definecolor{cartella-muted}{HTML}{6B7280}
+
+% --- Document data -------------------------------------------------------------
+% Cartella sends data with these commands before \begin{document}; the
+% layout only stores it and decides later where it goes.
+\newcommand{\cvsetlabel}[2]{\expandafter\def\csname es@label@#1\endcsname{#2}}
+\newcommand{\cvlabel}[1]{\ifcsname es@label@#1\endcsname\csname es@label@#1\endcsname\fi}
+\newcommand{\cvname}[2]{\def\es@firstname{#1}\def\es@lastname{#2}}
+\newcommand{\cvdocumenttitle}[1]{\def\es@doctitle{#1}}
+\def\es@photo{}
+\newcommand{\cvphoto}[1]{\def\es@photo{#1}}
+\cvname{}{}
+\cvdocumenttitle{}
+
+% --- Helpers -----------------------------------------------------------------------
+% Optional arguments arrive as {} when the user left them empty.
+% \es@ifempty{<text>}{<if empty>}{<if not empty>}
+\newcommand{\es@ifempty}[1]{%
+  \if\relax\detokenize{#1}\relax\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+% "a · b", leaving out the separator when one side is empty.
+\newcommand{\es@join}[2]{#1\es@ifempty{#1}{}{\es@ifempty{#2}{}{\ \textperiodcentered\ }}#2}
+% A paragraph only if there is text.
+\newcommand{\es@line}[1]{\es@ifempty{#1}{}{#1\par}}
+
+% Name for each \cvcontact / \lettercontact kind.
+\newcommand{\es@contactlabel}[1]{%
+  \ifcsname es@contact@#1\endcsname\csname es@contact@#1\endcsname\else#1\fi}
+\def\es@contact@email{E-Mail}
+\def\es@contact@phone{\iflanguage{ngerman}{Telefon}{Phone}}
+\def\es@contact@linkedin{LinkedIn}
+\def\es@contact@xing{XING}
+\def\es@contact@github{GitHub}
+
+% --- Header ------------------------------------------------------------------------
+% Name and document title, with the photo on the right when there is one.
+\newcommand{\es@header}{%
+  \begin{minipage}[b]{\dimexpr\linewidth-3.4cm\relax}
+    {\fontsize{26}{30}\selectfont\color{cartella-accent}\es@firstname\ \textbf{\es@lastname}\par}
+    \vspace{0.4ex}%
+    {\large\color{cartella-muted}\es@doctitle\par}
+  \end{minipage}\hfill
+  \ifx\es@photo\@empty\else
+    \includegraphics[width=2.8cm,height=3.6cm,keepaspectratio]{\es@photo}%
+  \fi
+  \par\vspace{0.8em}%
+  {\color{cartella-accent}\rule{\linewidth}{1.2pt}}\par
+  \vspace{0.6em}%
+}
+
+\endinput

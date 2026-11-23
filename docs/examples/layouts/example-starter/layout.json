@@ -1,0 +1,43 @@
+{
+  "apiVersion": 1,
+  "id": "example-starter",
+  "version": "1.0.0",
+  "name": { "de": "Beispiel: Starter", "en": "Example: Starter" },
+  "description": {
+    "de": "Einspaltiges Beispiel-Layout zum Kopieren: Kopfzeile mit Foto, Datumsspalte, Anschreiben.",
+    "en": "One-column example layout to copy: header with photo, date column, cover letter."
+  },
+  "author": "dendevel",
+  "license": "AGPL-3.0-or-later",
+  "documents": {
+    "cv": { "class": "example-starter-cv" },
+    "coverLetter": { "class": "example-starter-letter" }
+  },
+  "columns": ["main"],
+  "photo": true,
+  "colors": [
+    {
+      "key": "accent",
+      "label": { "de": "Akzent", "en": "Accent" },
+      "hint": { "de": "Name, Überschriften, Linien, Skill-Punkte und -Balken.", "en": "Name, headings, rules, skill dots and bars." }
+    },
+    {
+      "key": "muted",
+      "label": { "de": "Nebentext", "en": "Secondary text" },
+      "hint": { "de": "Daten, Notizen und leere Skill-Punkte.", "en": "Dates, notes and empty skill dots." }
+    }
+  ],
+  "themes": [
+    {
+      "id": "blue",
+      "name": { "de": "Blau", "en": "Blue" },
+      "colors": { "accent": "#2B6CB0", "muted": "#6B7280" }
+    },
+    {
+      "id": "graphite",
+      "name": { "de": "Graphit", "en": "Graphite" },
+      "colors": { "accent": "#333333", "muted": "#777777" }
+    }
+  ],
+  "texPackages": ["babel-german", "babel-english", "hyphen-german", "lm", "xcolor", "graphics", "enumitem", "geometry"]
+}

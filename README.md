@@ -36,7 +36,8 @@ generated in **German or English**.
 - **CV designs:** a built-in layout with several colour themes, your own themes with a
   colour editor, and a real PDF preview. Further **layouts** can be installed as a .zip
   directly in the app; anyone can write one against the documented
-  [layout interface](docs/LAYOUTS.md).
+  [layout interface](docs/LAYOUTS.md), following the
+  [guide to creating layouts](docs/CREATING-LAYOUTS.md).
 - **App appearance:** light/dark mode, accent colour, corner style and text size.
 - **Private by design:** all data stays in a local folder on your computer.
 
@@ -92,7 +93,7 @@ The repository is an npm workspace:
 | `backend/layouts/` | Built-in CV/cover-letter layouts (see [docs/LAYOUTS.md](docs/LAYOUTS.md)) |
 | `packages/shared/` | Types and helpers shared by frontend and backend |
 | `desktop/` | Electron shell, packaging with electron-builder, TinyTeX staging |
-| `docs/` | Installation guides, [desktop build notes](docs/DESKTOP-APPS.md), [layout guide](docs/LAYOUTS.md) |
+| `docs/` | Installation guides, [desktop build notes](docs/DESKTOP-APPS.md), [layout reference](docs/LAYOUTS.md), [guide to creating layouts](docs/CREATING-LAYOUTS.md) with an example layout in `docs/examples/layouts/` |
 
 ### Requirements
 

@@ -1,8 +1,8 @@
 FROM mcr.microsoft.com/devcontainers/base:bookworm
 
 # LaTeX environment (TeX Live) for the documents the backend generates
-# (backend/src/templates/engine/simplehipstercv: paracol, fontawesome, raleway,
-# smartdiagram, tikz ...) plus latexmk for LaTeX Workshop.
+# (built-in layouts in backend/layouts/: paracol, fontawesome, raleway, tikz ...)
+# plus latexmk for LaTeX Workshop.
 RUN set -eux; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
