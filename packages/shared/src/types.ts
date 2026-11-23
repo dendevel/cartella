@@ -1,6 +1,5 @@
 // Shared data model for cartella. Single source of truth imported
-// by both backend and frontend -- see /home/vscode/.claude/plans/enumerated-hatching-dahl.md
-// for the full design rationale.
+// by both backend and frontend.
 
 export type Language = 'de' | 'en';
 
