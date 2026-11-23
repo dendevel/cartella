@@ -124,8 +124,7 @@ themesRouter.put('/:themeId', async (req, res, next) => {
 });
 
 /** DELETE /api/layouts/:layoutId/themes/:themeId -- same built-in guard as
- * PUT above. Not an explicit backlog requirement, but a pragmatic addition
- * (E2's suggestion): a user who duplicated a theme by mistake, or no longer
+ * PUT above. A user who duplicated a theme by mistake, or no longer
  * wants a custom one, should be able to remove it again. */
 themesRouter.delete('/:themeId', async (req, res, next) => {
   const { layoutId, themeId } = req.params as LayoutThemeParams;

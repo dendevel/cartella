@@ -16,6 +16,8 @@ data/
 *.toc
 
 *.pdf
+# ...except the invented test fixtures (encrypted sample PDFs, no personal data)
+!backend/src/__tests__/fixtures/pdf/*.pdf
 
 # Mac Files
 **/.DS_Store
