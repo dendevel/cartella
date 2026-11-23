@@ -1,0 +1,106 @@
+# Builds the desktop app: .dmg for macOS (Apple Silicon), an installer .exe
+# for Windows (x64) and a .deb for Debian/Ubuntu (x64).
+# Local build: scripts/prepare-tinytex.sh, then `npm run dist:mac` / `dist:win`
+# / `dist:linux` on the matching OS (TinyTeX is platform specific).
+# CI build: .github/workflows/release-apps.yml
+appId: de.dendevel.cartella
+productName: Cartella
+copyright: Copyright © 2026 dendevel
+
+directories:
+  output: release
+  buildResources: resources
+
+# main.mjs + server.mjs bundle everything (scripts/bundle.mjs); no
+# node_modules needed. No asar: two files gain nothing from it, and it keeps
+# ESM imports between the bundles plain file imports.
+files:
+  - dist/**
+  - '!dist/**/*.map'
+  - package.json
+asar: false
+
+extraResources:
+  - from: ../frontend/dist
+    to: frontend
+  - from: ../backend/layouts
+    to: layouts
+  - from: ../LICENSE
+    to: LICENSE.txt
+  - from: ../THIRD-PARTY-NOTICES.md
+    to: THIRD-PARTY-NOTICES.md
+
+mac:
+  target:
+    - target: dmg
+      arch: arm64
+  category: public.app-category.productivity
+  icon: resources/icon.png
+  extraResources:
+    - from: .tinytex
+      to: tinytex
+  # No Apple Developer account: ad-hoc signature, which Apple Silicon
+  # requires for any code to run at all. Users allow the app once under
+  # Systemeinstellungen > Datenschutz & Sicherheit (see docs/INSTALLATION-MAC.md).
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  # Mach-O files inside Resources/ (the TeX binaries) are fine to run but
+  # trip codesign's strict layout check.
+  strictVerify: false
+  # prepare-tinytex.sh already made sure every TeX binary is signed; letting
+  # osx-sign walk thousands of TeX data files would only waste build time.
+  signIgnore:
+    - /Contents/Resources/tinytex/
+  extendInfo:
+    LSMinimumSystemVersion: '12.0'
+
+dmg:
+  artifactName: Cartella-${version}-arm64.${ext}
+  title: Cartella ${version}
+
+win:
+  target:
+    - target: nsis
+      arch: x64
+  icon: resources/icon.png
+  extraResources:
+    - from: .tinytex
+      to: tinytex
+  # No code-signing certificate: Windows SmartScreen asks once before the
+  # first start (see docs/INSTALLATION-WINDOWS.md).
+
+nsis:
+  artifactName: Cartella-${version}-Setup-x64.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+
+linux:
+  target:
+    - target: deb
+      arch: x64
+  category: Office
+  icon: resources/icon.png
+  executableName: cartella
+  synopsis: Manage job application documents and export them as PDF
+  maintainer: Cartella <cartella@example.com>
+  extraResources:
+    - from: .tinytex
+      to: tinytex
+
+deb:
+  artifactName: Cartella-${version}-amd64.${ext}
+  # electron-builder's defaults plus perl, which latexmk runs on.
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - perl

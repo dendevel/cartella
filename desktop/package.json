@@ -1,0 +1,26 @@
+{
+  "name": "cartella-desktop",
+  "productName": "Cartella",
+  "version": "0.1.0",
+  "description": "Cartella as a desktop app",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.mjs",
+  "author": "dendevel",
+  "homepage": "https://github.com/dendevel/cartella",
+  "scripts": {
+    "build": "node scripts/bundle.mjs",
+    "typecheck": "tsc --noEmit",
+    "dist:mac": "npm run build -w frontend && npm run build && electron-builder --mac --arm64 --publish never",
+    "dist:win": "npm run build -w frontend && npm run build && electron-builder --win --x64 --publish never",
+    "dist:linux": "npm run build -w frontend && npm run build && electron-builder --linux deb --x64 --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "electron": "44.4.5",
+    "electron-builder": "^26.15.3",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "license": "AGPL-3.0-or-later"
+}

@@ -1,0 +1,97 @@
+% -----------------------------------------------------------------------------
+% cartella-classic.sty -- shared parts of the "Cartella Classic" layout
+%
+% Part of Cartella. Copyright (C) 2026 dendevel.
+% SPDX-License-Identifier: AGPL-3.0-or-later
+%
+% Implements the Cartella layout interface, API version 1 (docs/LAYOUTS.md).
+% Loaded by cartella-classic-cv.cls and cartella-classic-letter.cls after
+% they have processed their language option into \cc@language.
+% -----------------------------------------------------------------------------
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cartella-classic}[2026/11/15 Cartella Classic layout: shared parts]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[english,ngerman]{babel}
+\RequirePackage[default]{raleway}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\RequirePackage{fontawesome}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{enumitem}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{bookmark}
+
+\AtBeginDocument{\expandafter\selectlanguage\expandafter{\cc@language}}
+
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+% Narrow columns and long German compounds: rather loose than overfull.
+\tolerance=9999
+\emergencystretch=3em
+
+% --- Colour slots ------------------------------------------------------------
+% Defaults only; Cartella redefines every slot from the selected theme right
+% after \documentclass.
+\definecolor{cartella-header}{HTML}{404040}
+\definecolor{cartella-sidebar}{HTML}{E6E6E6}
+\definecolor{cartella-accent}{HTML}{404040}
+\definecolor{cartella-icons}{HTML}{1A1A1A}
+
+% \cc@textcolouron{<background colour>}{<new colour name>}: near-black or
+% white, whichever reads better on the background. xcolor's gray conversion
+% is a luma value; 0.66 roughly matches a relative luminance of 0.4.
+\newcommand{\cc@textcolouron}[2]{%
+  \extractcolorspecs{#1}{\cc@model}{\cc@spec}%
+  \convertcolorspec{\cc@model}{\cc@spec}{gray}{\cc@gray}%
+  \ifdim\cc@gray pt>0.66pt
+    \definecolor{#2}{HTML}{1A1A1A}%
+  \else
+    \definecolor{#2}{HTML}{FFFFFF}%
+  \fi
+}
+\AtBeginDocument{\cc@textcolouron{cartella-header}{cc-headertext}}
+
+% --- Document data -------------------------------------------------------------
+\newcommand{\cvsetlabel}[2]{\expandafter\def\csname cc@label@#1\endcsname{#2}}
+\newcommand{\cvlabel}[1]{\ifcsname cc@label@#1\endcsname\csname cc@label@#1\endcsname\fi}
+\newcommand{\cvname}[2]{\def\cc@firstname{#1}\def\cc@lastname{#2}}
+\newcommand{\cvdocumenttitle}[1]{\def\cc@doctitle{#1}}
+\cvname{}{}
+\cvdocumenttitle{}
+
+% True if the argument is empty (after expansion of nothing; plain text only).
+\newcommand{\cc@ifempty}[1]{%
+  \if\relax\detokenize{#1}\relax\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+% --- Header band on page 1 -----------------------------------------------------
+\newlength{\cc@headerheight}
+\setlength{\cc@headerheight}{3.5cm}
+
+\newcommand{\cc@headertext}{%
+  \parbox{\paperwidth}{\centering\color{cc-headertext}%
+    {\fontsize{24.88}{28}\selectfont\cc@firstname\ \textbf{\cc@lastname}\par}%
+    \vspace{0.2ex}%
+    {\Large\cc@doctitle\par}}%
+}
+
+% Drawn in the page background (origin: top left corner, y pointing up), so
+% it neither takes space in the text flow nor needs a second LaTeX run.
+\newcommand{\cc@drawheader}{%
+  \put(0,-\cc@headerheight){\textcolor{cartella-header}{\rule{\paperwidth}{\cc@headerheight}}}%
+  \put(0,-0.62\cc@headerheight){\makebox[0pt][l]{\cc@headertext}}%
+}
+
+% --- Contact icons -------------------------------------------------------------
+\newcommand{\cc@icon}[1]{%
+  \ifcsname cc@icon@#1\endcsname{\mdseries\color{cartella-icons}\csname cc@icon@#1\endcsname}\fi}
+\def\cc@icon@email{\faAt}
+\def\cc@icon@phone{\faPhone}
+\def\cc@icon@linkedin{\faLinkedin}
+\def\cc@icon@xing{\faXing}
+\def\cc@icon@github{\faGithub}
+
+\endinput

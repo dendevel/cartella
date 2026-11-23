@@ -1,0 +1,81 @@
+{
+  "apiVersion": 1,
+  "id": "cartella-classic",
+  "version": "1.0.0",
+  "name": { "de": "Cartella Klassisch", "en": "Cartella Classic" },
+  "description": {
+    "de": "Farbige Kopfzeile, Seitenleiste mit Foto und Kontaktdaten, Hauptspalte mit Zeitleiste.",
+    "en": "Coloured header, sidebar with photo and contact details, main column with a timeline."
+  },
+  "author": "dendevel",
+  "license": "AGPL-3.0-or-later",
+  "documents": {
+    "cv": { "class": "cartella-classic-cv" },
+    "coverLetter": { "class": "cartella-classic-letter" }
+  },
+  "columns": ["sidebar", "main"],
+  "photo": true,
+  "colors": [
+    {
+      "key": "header",
+      "label": { "de": "Kopfzeile", "en": "Header" },
+      "hint": { "de": "Hintergrund oben; die Schrift wird automatisch hell oder dunkel.", "en": "Background at the top; the text turns light or dark automatically." }
+    },
+    {
+      "key": "sidebar",
+      "label": { "de": "Seitenleiste", "en": "Sidebar" },
+      "hint": { "de": "Hintergrund der linken Spalte; Schrift passt sich an.", "en": "Background of the left column; the text adapts." }
+    },
+    {
+      "key": "accent",
+      "label": { "de": "Akzent", "en": "Accent" },
+      "hint": { "de": "Skill-Punkte und -Balken sowie die Linien unter Überschriften.", "en": "Skill dots and bars, and the lines under headings." }
+    },
+    {
+      "key": "icons",
+      "label": { "de": "Icons", "en": "Icons" },
+      "hint": { "de": "Symbole vor E-Mail, Telefon und Profilen.", "en": "Symbols in front of email, phone and profiles." }
+    }
+  ],
+  "themes": [
+    {
+      "id": "classic-grey",
+      "name": { "de": "Klassisch Grau", "en": "Classic Grey" },
+      "colors": { "header": "#404040", "sidebar": "#E6E6E6", "accent": "#404040", "icons": "#1A1A1A" }
+    },
+    {
+      "id": "charcoal-teal",
+      "name": { "de": "Anthrazit & Petrol", "en": "Charcoal & Teal" },
+      "colors": { "header": "#22313A", "sidebar": "#EAEFF1", "accent": "#0F7C86", "icons": "#0F7C86" }
+    },
+    {
+      "id": "sage",
+      "name": { "de": "Salbei", "en": "Sage" },
+      "colors": { "header": "#3E5C50", "sidebar": "#EDF2EE", "accent": "#6B9080", "icons": "#3E5C50" }
+    },
+    {
+      "id": "black-white",
+      "name": { "de": "Schwarz-Weiß", "en": "Black & White" },
+      "colors": { "header": "#111111", "sidebar": "#F2F2F2", "accent": "#111111", "icons": "#111111" }
+    },
+    {
+      "id": "navy",
+      "name": { "de": "Marine", "en": "Navy" },
+      "colors": { "header": "#1F2F45", "sidebar": "#E8ECF2", "accent": "#3B5B8C", "icons": "#1F2F45" }
+    },
+    {
+      "id": "light-airy",
+      "name": { "de": "Hell & Luftig", "en": "Light & Airy" },
+      "colors": { "header": "#DCE1E6", "sidebar": "#F5F7F9", "accent": "#5A6B7B", "icons": "#5A6B7B" }
+    },
+    {
+      "id": "no-sidebar",
+      "name": { "de": "Ohne Seitenleiste", "en": "Without Sidebar" },
+      "colors": { "header": "#404040", "sidebar": "#FFFFFF", "accent": "#404040", "icons": "#1A1A1A" }
+    }
+  ],
+  "texPackages": [
+    "babel-german", "babel-english", "hyphen-german", "raleway", "fontawesome", "xcolor", "pgf",
+    "tools", "enumitem", "hyperref", "bookmark", "geometry", "paracol", "refcount", "graphics"
+  ]
+}

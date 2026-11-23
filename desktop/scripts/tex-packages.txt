@@ -1,0 +1,10 @@
+latexmk
+fontawesome
+paracol
+pgf
+babel-german
+hyphen-german
+babel-english
+raleway
+ly1
+enumitem

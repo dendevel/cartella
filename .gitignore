@@ -1,0 +1,42 @@
+node_modules/
+dist/
+build/
+data/
+*.log
+
+# LaTeX build scratch (per-render temp dirs live under backend/data/.../build/)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.bbl
+*.blg
+*.toc
+
+*.pdf
+
+# Mac Files
+**/.DS_Store
+references
+# Desktop app build output / staged TinyTeX (see desktop/scripts/)
+desktop/release/
+desktop/.tinytex/
+*.tsbuildinfo
+
+# Personal data: never commit real profiles, photos, CVs or certificates.
+# All user data lives under backend/data/ (covered by data/ above) or, in the
+# desktop app, in ~/Library/Application Support. Test fixtures and the seed
+# script must only contain invented sample data.
+**/data/
+uploads/
+lebenslauf/
+anschreiben/
+zeugnisse/
+*.jpg
+*.jpeg
+*.heic
+*.docx
+.env
+.env.*

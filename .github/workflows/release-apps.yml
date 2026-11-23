@@ -1,0 +1,173 @@
+# Builds the Cartella desktop apps:
+#   macOS (Apple Silicon) .dmg, Windows (x64) Setup .exe, Debian/Ubuntu (x64) .deb
+#
+# Start it by publishing a GitHub release (Releases > "Draft a new release",
+# tag e.g. v0.2.0 > "Publish release"): all three apps are built and attached
+# to that release as downloads, the app version taken from the tag.
+# Or manually for a test build: Actions > "Build apps" > Run workflow; the
+# files then appear under the run's "Artifacts" only.
+#
+# Minutes budget (GitHub Free, private repo): macOS runners count 10x and
+# Windows 2x, so the build jobs only run after the tests passed on a cheap
+# Linux runner, and never on ordinary pushes.
+name: Build apps
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The test job never starts Electron.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Cache key for TinyTeX
+        id: texkey
+        run: echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: desktop/.tinytex
+          key: tinytex-${{ runner.os }}-${{ runner.arch }}-${{ steps.texkey.outputs.month }}-${{ hashFiles('desktop/scripts/tex-packages.txt', 'desktop/scripts/prepare-tinytex.sh') }}
+
+      # Same TinyTeX + package list as the app, so the backend's LaTeX tests
+      # prove the bundled distribution is complete.
+      - name: Stage TinyTeX
+        run: desktop/scripts/prepare-tinytex.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - run: npm run typecheck
+
+      - name: Backend tests (with TinyTeX)
+        run: |
+          export PATH="$(ls -d "$PWD"/desktop/.tinytex/bin/*):$PATH"
+          npm test
+
+      - name: Frontend tests
+        run: npx vitest run
+        working-directory: frontend
+
+  build:
+    needs: test
+    name: build (${{ matrix.name }})
+    strategy:
+      # One broken platform shouldn't cost the others' downloads.
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-latest # Apple Silicon
+            dist: dist:mac
+            artifact: Cartella-macOS-arm64
+            files: desktop/release/*.dmg
+            docs: docs/INSTALLATION-MAC.md
+          - name: Windows
+            os: windows-latest
+            dist: dist:win
+            artifact: Cartella-Windows-x64
+            files: desktop/release/*.exe
+            docs: docs/INSTALLATION-WINDOWS.md
+          - name: Linux
+            os: ubuntu-latest
+            dist: dist:linux
+            artifact: Cartella-Linux-deb-amd64
+            files: desktop/release/*.deb
+            docs: docs/INSTALLATION-LINUX.md
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: write # attach the files to the release
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Take version from the release tag
+        if: github.event_name == 'release'
+        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}" -w desktop
+
+      - name: Cache key for TinyTeX
+        id: texkey
+        run: echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: desktop/.tinytex
+          key: tinytex-${{ runner.os }}-${{ runner.arch }}-${{ steps.texkey.outputs.month }}-${{ hashFiles('desktop/scripts/tex-packages.txt', 'desktop/scripts/prepare-tinytex.sh') }}
+
+      - name: Stage TinyTeX
+        run: desktop/scripts/prepare-tinytex.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build app
+        run: npm run ${{ matrix.dist }}
+        env:
+          # No code-signing certificates: never look for one.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      # Runs the exact packaged server with the packaged Node (Electron in
+      # node mode) and the packaged TinyTeX, rendering real PDFs.
+      - name: Smoke test of the finished app
+        run: |
+          case "$RUNNER_OS" in
+            macOS)
+              APP="desktop/release/mac-arm64/Cartella.app"
+              codesign -dv "$APP" 2>&1 | head -5
+              EXE="$APP/Contents/MacOS/Cartella"; RES="$APP/Contents/Resources" ;;
+            Windows)
+              EXE="desktop/release/win-unpacked/Cartella.exe"; RES="desktop/release/win-unpacked/resources" ;;
+            Linux)
+              EXE="desktop/release/linux-unpacked/cartella"; RES="desktop/release/linux-unpacked/resources" ;;
+          esac
+          ELECTRON_RUN_AS_NODE=1 "$EXE" desktop/scripts/smoke-test.mjs \
+            --server "$RES/app/dist/server.mjs" \
+            --layouts "$RES/layouts" \
+            --frontend "$RES/frontend" \
+            --tex-bin "$(ls -d "$RES"/tinytex/bin/*)"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            ${{ matrix.files }}
+            ${{ matrix.docs }}
+          # Artifact storage on the free plan is limited (500 MB); keep test
+          # builds only briefly. Release downloads are not affected.
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.files }} ${{ matrix.docs }} --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

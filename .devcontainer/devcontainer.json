@@ -1,0 +1,46 @@
+{
+  "name": "Cartella",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "James-Yu.latex-workshop",
+        "anthropic.claude-code",
+        "tomoki1207.pdf"
+      ],
+      "settings": {
+        "latex-workshop.latex.outDir": "%DIR%",
+        "latex-workshop.latex.recipes": [
+          {
+            "name": "latexmk (pdflatex)",
+            "tools": [
+              "latexmk-pdflatex"
+            ]
+          }
+        ],
+        "latex-workshop.latex.tools": [
+          {
+            "name": "latexmk-pdflatex",
+            "command": "latexmk",
+            "args": [
+              "-pdf",
+              "-synctex=1",
+              "-interaction=nonstopmode",
+              "-file-line-error",
+              "-outdir=%OUTDIR%",
+              "%DOC%"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "postCreateCommand": "latexmk --version && npm install -g @anthropic-ai/claude-code && claude --version && npm install"
+}

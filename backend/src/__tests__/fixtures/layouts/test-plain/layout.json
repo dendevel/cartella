@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "id": "test-plain",
+  "version": "1.0.0",
+  "name": { "de": "Schlicht (Test)", "en": "Plain (test)" },
+  "license": "AGPL-3.0-or-later",
+  "documents": { "cv": { "class": "test-plain-cv" } },
+  "columns": ["main"],
+  "photo": false,
+  "colors": [{ "key": "accent", "label": { "de": "Akzent", "en": "Accent" } }],
+  "themes": [{ "id": "default", "name": { "de": "Standard", "en": "Default" }, "colors": { "accent": "#336699" } }]
+}
