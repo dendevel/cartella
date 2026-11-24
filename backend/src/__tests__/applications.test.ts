@@ -287,6 +287,22 @@ describe('PATCH /api/profiles/:id/applications/:applicationId', () => {
     expect((await request(app).get(url)).body.cvReviewedAt).toBeUndefined();
   });
 
+  it('skips the cover letter step and can undo it', async () => {
+    const profile = await createProfile();
+    const created = await createApplicationFor(profile.id, 'Acme GmbH');
+    const url = `/api/profiles/${profile.id}/applications/${created.id}`;
+
+    const skipped = await request(app).patch(url).send({ coverLetterSkipped: true });
+    expect(skipped.status).toBe(200);
+    expect(typeof skipped.body.coverLetterSkippedAt).toBe('string');
+    expect(skipped.body.coverLetterSkipped).toBeUndefined();
+    expect(skipped.body.coverLetter).toBeUndefined();
+
+    const undone = await request(app).patch(url).send({ coverLetterSkipped: false });
+    expect(undone.body.coverLetterSkippedAt).toBeUndefined();
+    expect((await request(app).get(url)).body.coverLetterSkippedAt).toBeUndefined();
+  });
+
   it('returns 404 for an unknown application', async () => {
     const profile = await createProfile();
     const res = await request(app)

@@ -338,6 +338,8 @@ const updateApplicationSchema = z
     theme: z.string().trim().min(1).optional(),
     /** true marks the application's CV step as done, false undoes it. */
     cvReviewed: z.boolean().optional(),
+    /** true skips the optional cover letter step, false undoes it. */
+    coverLetterSkipped: z.boolean().optional(),
   })
   .strict();
 
@@ -369,9 +371,12 @@ profilesRouter.patch(
         return;
       }
 
-      const { cvReviewed, ...details } = parsed.data;
+      const { cvReviewed, coverLetterSkipped, ...details } = parsed.data;
       const input: ApplicationDetailsInput = { ...details };
       if (cvReviewed !== undefined) input.cvReviewedAt = cvReviewed ? new Date().toISOString() : undefined;
+      if (coverLetterSkipped !== undefined) {
+        input.coverLetterSkippedAt = coverLetterSkipped ? new Date().toISOString() : undefined;
+      }
       const layoutId = input.layout ?? application.layout;
       const layout = await getLayout(layoutId);
       if (!layout) {

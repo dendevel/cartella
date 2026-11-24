@@ -94,6 +94,27 @@ describe('ApplicationDetailPage', () => {
     expect(screen.getByText('1 von 4 Schritten erledigt')).toBeInTheDocument();
   });
 
+  it('skips the optional cover letter so the CV becomes the next step', async () => {
+    const user = userEvent.setup();
+    vi.mocked(applicationsApi.updateApplication).mockResolvedValue({
+      ...application,
+      coverLetterSkippedAt: '2026-09-02T10:00:00.000Z',
+    });
+    renderPage();
+
+    const coverLetterTile = await screen.findByTestId('step-tile-coverLetter');
+    await user.click(within(coverLetterTile).getByRole('button', { name: 'Überspringen' }));
+
+    expect(applicationsApi.updateApplication).toHaveBeenCalledWith('profile-1', 'app-1', { coverLetterSkipped: true });
+    await waitFor(() => expect(screen.getByTestId('step-tile-cv')).toHaveClass('next'));
+    expect(screen.getByTestId('step-tile-coverLetter')).toHaveClass('done');
+    expect(within(screen.getByTestId('step-tile-coverLetter')).getByText('Übersprungen')).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('step-tile-coverLetter')).queryByRole('button', { name: 'Überspringen' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('2 von 4 Schritten erledigt')).toBeInTheDocument();
+  });
+
   it('edits the details after the fact and saves only on click', async () => {
     const user = userEvent.setup();
     renderPage();

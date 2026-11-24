@@ -34,6 +34,7 @@ function renderPage() {
             path="/profiles/:id/applications/:applicationId/cover-letter"
             element={<CoverLetterEditorPage />}
           />
+          <Route path="/profiles/:id/applications/:applicationId/cv" element={<p>CV-Seite</p>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -184,6 +185,40 @@ describe('CoverLetterEditorPage', () => {
     expect(await screen.findByLabelText('Firma *')).toHaveValue('Acme GmbH');
     expect(screen.getByLabelText('Betreff *')).toHaveValue('Backend-Entwicklerin');
     expect(screen.queryByRole('button', { name: 'Anschreiben entfernen' })).not.toBeInTheDocument();
+  });
+
+  it('"Ohne Anschreiben weiter" skips the step and opens the CV without saving a letter', async () => {
+    const user = userEvent.setup();
+    vi.mocked(applicationsApi.getApplication).mockResolvedValue(baseApplication);
+    vi.mocked(applicationsApi.updateApplication).mockResolvedValue({
+      ...baseApplication,
+      coverLetterSkippedAt: '2024-01-02T00:00:00.000Z',
+    });
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Ohne Anschreiben weiter' }));
+
+    expect(await screen.findByText('CV-Seite')).toBeInTheDocument();
+    expect(applicationsApi.updateApplication).toHaveBeenCalledWith('profile-1', 'application-1', {
+      coverLetterSkipped: true,
+    });
+    expect(applicationsApi.saveCoverLetter).not.toHaveBeenCalled();
+  });
+
+  it('does not offer skipping once a cover letter exists', async () => {
+    vi.mocked(applicationsApi.getApplication).mockResolvedValue({
+      ...baseApplication,
+      coverLetter: {
+        recipientCompany: 'Acme GmbH',
+        subject: 'Bewerbung',
+        salutation: 'Hallo,',
+        paragraphs: [],
+        closing: 'Grüße',
+      },
+    });
+    renderPage();
+    await screen.findByLabelText('Firma *');
+    expect(screen.queryByRole('button', { name: 'Ohne Anschreiben weiter' })).not.toBeInTheDocument();
   });
 
   describe('visual mode', () => {

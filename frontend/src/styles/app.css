@@ -533,7 +533,7 @@ body {
 .step-state svg { width: 13px; height: 13px; }
 .step-state.ok { color: var(--success); }
 .step-state.next { color: var(--accent-text); }
-.step-tile .btn-link { margin-top: auto; align-self: flex-start; }
+.step-tile-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* ---------- Cover letter editor ---------- */
 .letter-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 20px; align-items: start; margin-bottom: 1.5rem; }
