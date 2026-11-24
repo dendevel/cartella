@@ -64,6 +64,8 @@ export async function listApplications(profileId: string): Promise<Application[]
 export type ApplicationDetailsInput = Partial<Pick<Application, 'employer' | 'position' | 'language' | 'layout' | 'theme'>> & {
   /** true marks the CV step as done, false undoes it. */
   cvReviewed?: boolean;
+  /** true skips the optional cover letter step, false undoes it. */
+  coverLetterSkipped?: boolean;
 };
 
 export async function updateApplication(

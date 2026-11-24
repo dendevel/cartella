@@ -69,7 +69,10 @@ function stepDescription(step: ApplicationStep, application: Application): { tex
             }),
             state: t('steps.state.present'),
           }
-        : { text: t('steps.coverLetter.text'), state: t('steps.state.optional') };
+        : {
+            text: t('steps.coverLetter.text'),
+            state: application.coverLetterSkippedAt ? t('steps.state.skipped') : t('steps.state.optional'),
+          };
     case 'cv':
       return {
         text: application.cvOverride ? t('steps.cv.tailoredText') : t('steps.cv.text'),
@@ -154,6 +157,16 @@ export default function ApplicationDetailPage() {
     onSuccess: async (saved) => {
       queryClient.setQueryData(applicationQueryKey, saved);
       setDraft(toDraft(saved));
+      await queryClient.invalidateQueries({ queryKey: ['applications', id] });
+    },
+  });
+
+  // Skipping the optional cover letter marks the step done, so the CV
+  // becomes the next step. Writing one later is still possible.
+  const skipCoverLetterMutation = useMutation({
+    mutationFn: () => updateApplication(id as string, applicationId as string, { coverLetterSkipped: true }),
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(applicationQueryKey, saved);
       await queryClient.invalidateQueries({ queryKey: ['applications', id] });
     },
   });
@@ -281,14 +294,32 @@ export default function ApplicationDetailPage() {
                   {step.done && <IconCheck />}
                   {state}
                 </span>
-                {step.key === 'details' ? (
-                  <button type="button" className={actionClass} onClick={scrollToDetails}>
-                    {actionContent}
-                  </button>
-                ) : (
-                  <Link to={`${base}${step.path}`} className={actionClass}>
-                    {actionContent}
-                  </Link>
+                <div className="step-tile-actions">
+                  {step.key === 'details' ? (
+                    <button type="button" className={actionClass} onClick={scrollToDetails}>
+                      {actionContent}
+                    </button>
+                  ) : (
+                    <Link to={`${base}${step.path}`} className={actionClass}>
+                      {actionContent}
+                    </Link>
+                  )}
+                  {step.key === 'coverLetter' && !step.done && (
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      onClick={() => skipCoverLetterMutation.mutate()}
+                      disabled={skipCoverLetterMutation.isPending}
+                      title={t('steps.coverLetter.skip')}
+                    >
+                      {t('steps.coverLetter.skipShort')}
+                    </button>
+                  )}
+                </div>
+                {step.key === 'coverLetter' && skipCoverLetterMutation.isError && (
+                  <p role="alert" style={{ color: 'var(--danger)' }}>
+                    {t('steps.coverLetter.skipFailed')}
+                  </p>
                 )}
               </li>
             );

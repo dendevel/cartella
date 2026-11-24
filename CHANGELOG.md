@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contributing guide and security policy with private vulnerability
   reporting (#3).
 - This changelog.
+- Skip the optional cover letter step of an application ("Skip" on the
+  overview, "Continue without cover letter" in the editor), so the CV
+  becomes the next step (#18).
 
 ### Changed
 

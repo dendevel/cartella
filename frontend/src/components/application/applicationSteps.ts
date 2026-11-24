@@ -24,7 +24,13 @@ export function applicationSteps(application: Application): ApplicationStep[] {
   return [
     // An application only exists with employer, position, language and design.
     { key: 'details', path: '', label: 'steps.details', done: true },
-    { key: 'coverLetter', path: '/cover-letter', label: 'steps.coverLetter', done: Boolean(application.coverLetter) },
+    // Optional: done once written, or once the user chose to go on without one.
+    {
+      key: 'coverLetter',
+      path: '/cover-letter',
+      label: 'steps.coverLetter',
+      done: Boolean(application.coverLetter || application.coverLetterSkippedAt),
+    },
     {
       key: 'cv',
       path: '/cv',

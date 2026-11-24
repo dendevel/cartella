@@ -125,7 +125,7 @@ export async function listApplications(profileId: string): Promise<Application[]
 }
 
 export type ApplicationDetailsInput = Partial<
-  Pick<Application, 'employer' | 'position' | 'language' | 'layout' | 'theme' | 'cvReviewedAt'>
+  Pick<Application, 'employer' | 'position' | 'language' | 'layout' | 'theme' | 'cvReviewedAt' | 'coverLetterSkippedAt'>
 >;
 
 /** Merges the given metadata fields into the application and bumps

@@ -287,6 +287,9 @@ export interface Application {
   /** Step "CV" of the application flow was confirmed ("Next" on the CV
    * page). A CV tailored for this application counts as done as well. */
   cvReviewedAt?: string;
+  /** The optional cover letter step was skipped on purpose ("Continue
+   * without cover letter"). An existing cover letter counts as done too. */
+  coverLetterSkippedAt?: string;
   /** Last successful PDF export of this application (any bundle). */
   exportedAt?: string;
   createdAt: string;

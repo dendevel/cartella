@@ -10,6 +10,7 @@ import {
   getApplication,
   renderCoverLetterPreview,
   saveCoverLetter,
+  updateApplication,
 } from '../api/applications.js';
 import { getProfile } from '../api/profiles.js';
 import { useT } from '../i18n/index.js';
@@ -271,6 +272,31 @@ export default function CoverLetterEditorPage() {
     navigate(`${applicationBasePath(id, applicationId)}/cv`);
   }
 
+  // The cover letter is optional: without a saved one the user can move on
+  // to the CV right away. That marks the step as skipped (done), so the
+  // overview highlights the CV next. Unsaved edits are thrown away, after
+  // asking.
+  const skipMutation = useMutation({
+    mutationFn: () => updateApplication(id as string, applicationId as string, { coverLetterSkipped: true }),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(['application', id, applicationId], saved);
+      void queryClient.invalidateQueries({ queryKey: ['applications', id] });
+    },
+  });
+
+  async function skipCoverLetter() {
+    if (!id || !applicationId) return;
+    if (isDirty && !window.confirm(t('unsaved.confirmLeave'))) return;
+    if (!application?.coverLetterSkippedAt) {
+      try {
+        await skipMutation.mutateAsync();
+      } catch {
+        return; // the error is shown in the save bar
+      }
+    }
+    navigate(`${applicationBasePath(id, applicationId)}/cv`);
+  }
+
   if (!id || !applicationId) {
     return <p style={{ color: 'var(--danger)' }}>{t('common.noApplication')}</p>;
   }
@@ -453,9 +479,10 @@ export default function CoverLetterEditorPage() {
             </div>
           )}
 
-          {(validationError || saveMutation.isError || removeMutation.isError) && (
+          {(validationError || saveMutation.isError || removeMutation.isError || skipMutation.isError) && (
             <p style={{ color: 'var(--danger)' }}>
               {validationError ??
+                (skipMutation.isError ? t('steps.coverLetter.skipFailed') : null) ??
                 (saveMutation.isError
                   ? saveMutation.error instanceof Error
                     ? saveMutation.error.message
@@ -482,6 +509,16 @@ export default function CoverLetterEditorPage() {
                 disabled={removeMutation.isPending}
               >
                 {removeMutation.isPending ? t('common.removing') : t('coverLetter.remove')}
+              </button>
+            )}
+            {!application?.coverLetter && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => void skipCoverLetter()}
+                disabled={skipMutation.isPending || saveMutation.isPending}
+              >
+                {t('steps.coverLetter.skip')}
               </button>
             )}
             <button type="submit" disabled={saveMutation.isPending}>
