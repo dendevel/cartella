@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to Cartella are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Guide for creating your own CV layouts, with an example layout
+  ([docs/CREATING-LAYOUTS.md](docs/CREATING-LAYOUTS.md)) (#1).
+- Contributing guide and security policy with private vulnerability
+  reporting (#3).
+- This changelog.
+
+### Changed
+
+- Updated dependencies: zod 4 (#8), Vite 6 (#9), Electron 44.9 (#7),
+  React Router 7 (#15), multer 2.5 (#14), concurrently 9.2.5 and
+  shell-quote 1.12 (#13), body-parser 1.20.9 (#11), qs 6.16.2 (#5),
+  fast-uri 3.1.9 (#6), undici (#4) and source-map-js 1.2.4 (#12).
+
+### Fixed
+
+- Layout manifest validation with zod 4: theme colors were no longer typed
+  correctly, which broke the backend and desktop builds (#16).
