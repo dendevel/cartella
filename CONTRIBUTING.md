@@ -18,6 +18,8 @@ Bugs, ideas and planned work live in [GitHub issues](https://github.com/dendevel
 2. Set up the project as described in the [README](README.md#development).
 3. Keep changes focused, and add or update tests where it makes sense.
 4. Make sure `npm test`, `npm test -w frontend` and `npm run typecheck` pass.
+5. If your change is visible to users, add a short entry under `## [Unreleased]` in
+   [CHANGELOG.md](CHANGELOG.md) (Added, Changed, Fixed, Removed or Security).
 
 By contributing you agree that your contribution is licensed under the
 [AGPL-3.0-or-later](LICENSE), like the rest of Cartella.
