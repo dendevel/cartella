@@ -41,7 +41,7 @@ export const layoutManifestSchema = z
         z.object({
           id: z.string().regex(LAYOUT_ID_REGEX).max(64),
           name: localized,
-          colors: z.record(z.string().regex(HEX_COLOR_REGEX)),
+          colors: z.record(z.string(), z.string().regex(HEX_COLOR_REGEX)),
         }),
       )
       .min(1)
