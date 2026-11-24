@@ -17,6 +17,6 @@
     "dist:linux": "npm run dist:linux -w desktop"
   },
   "devDependencies": {
-    "concurrently": "^9.0.1"
+    "concurrently": "^9.2.5"
   }
 }
