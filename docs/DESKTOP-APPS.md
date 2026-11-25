@@ -46,6 +46,24 @@ desktop/scripts/prepare-tinytex.sh   # once; reused afterwards (desktop/.tinytex
 npm run dist:mac                     # or dist:win / dist:linux -> desktop/release/
 ```
 
+`prepare-tinytex.sh` reuses `desktop/.tinytex` only if it was staged for the current
+system and its binaries run; otherwise it downloads a fresh copy. `npm run dist:*` checks
+for a matching TinyTeX first and stops with a hint if there is none, so no app without
+LaTeX gets built.
+
+Pitfalls when building on a Mac:
+
+- **Build outside iCloud-synced folders.** With *Desktop & Documents* in iCloud Drive,
+  files under `~/Documents` and `~/Desktop` carry extended attributes that make the
+  ad-hoc signing fail with `resource fork, Finder information, or similar detritus not
+  allowed` (a `.nosync` folder name does not help). Clone the repository to e.g.
+  `~/Developer/cartella` instead.
+- **Reinstall dependencies when switching systems.** `node_modules` contains
+  platform-specific binaries (esbuild, Electron). After working in the Linux devcontainer
+  on the same checkout, run `rm -rf node_modules */node_modules && npm ci` on the Mac
+  (and the other way round). `desktop/.tinytex` is replaced automatically, see above.
+- macOS's built-in bash 3.2 is enough for `prepare-tinytex.sh`; no Homebrew bash needed.
+
 ## How the app works
 
 - `desktop/src/main.ts` starts the Express backend inside the Electron process on

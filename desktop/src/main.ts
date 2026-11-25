@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 
@@ -14,6 +14,9 @@ import { app, BrowserWindow, dialog, shell } from 'electron';
 function resourcePath(...segments: string[]): string {
   return app.isPackaged ? join(process.resourcesPath, ...segments) : join(app.getAppPath(), '..', ...segments);
 }
+
+/** A startup failure with a message meant for the user (no stack trace). */
+class StartupError extends Error {}
 
 function configureEnvironment(): { frontendDir: string } {
   const dataDir = join(app.getPath('userData'), 'data');
@@ -31,8 +34,14 @@ function configureEnvironment(): { frontendDir: string } {
   // TeX Live names its binary folder by platform (on macOS currently
   // "universal-darwin"); TinyTeX ships exactly one, so take whatever is there.
   const texBinRoot = resourcePath('tinytex', 'bin');
-  const platformDir = readdirSync(texBinRoot)[0];
-  if (!platformDir) throw new Error(`No TeX binaries found under ${texBinRoot}.`);
+  const platformDir = existsSync(texBinRoot) ? readdirSync(texBinRoot)[0] : undefined;
+  if (!platformDir) {
+    throw new StartupError(
+      'This build of Cartella does not contain its LaTeX distribution (TinyTeX), so it cannot create PDFs.\n\n' +
+        `Expected it under: ${texBinRoot}\n\n` +
+        'If you built the app yourself, run desktop/scripts/prepare-tinytex.sh and build it again.',
+    );
+  }
   // Apps started from Finder get a minimal PATH; latexmk additionally needs
   // the system perl from /usr/bin on macOS/Linux (TeX Live for Windows
   // brings its own perl).
@@ -142,7 +151,7 @@ async function main(): Promise<void> {
   } catch (err) {
     dialog.showErrorBox(
       'Cartella could not start',
-      err instanceof Error ? (err.stack ?? err.message) : String(err),
+      err instanceof StartupError ? err.message : err instanceof Error ? (err.stack ?? err.message) : String(err),
     );
     app.quit();
     return;

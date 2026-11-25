@@ -29,3 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Layout manifest validation with zod 4: theme colors were no longer typed
   correctly, which broke the backend and desktop builds (#16).
+- Local desktop builds: `prepare-tinytex.sh` works with macOS's stock bash
+  and replaces a TinyTeX staged for another platform (e.g. in the Linux
+  devcontainer). `npm run dist:*` now stops early when TinyTeX for the
+  target is missing instead of building an app without LaTeX, and such an
+  app shows a clear message at startup instead of a stack trace.
