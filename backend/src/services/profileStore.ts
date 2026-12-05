@@ -5,6 +5,7 @@ import type { CvDocument, PersonalData, Profile } from '@cartella/shared';
 import { writeJsonAtomic } from '../utils/atomicFile.js';
 import { isValidUuid } from '../utils/uuid.js';
 import { dataRoot } from '../config.js';
+import { resolveWithin } from '../utils/safePath.js';
 
 // <dataRoot>/profiles (see config.ts: backend/data in dev, the app's
 // Application Support folder in the desktop build). Overridable via
@@ -17,7 +18,7 @@ function dataDir(): string {
 }
 
 function profileFilePath(id: string): string {
-  return join(dataDir(), `${id}.json`);
+  return resolveWithin(dataDir(), `${id}.json`);
 }
 
 function emptyCv(): Profile['baseCv'] {
