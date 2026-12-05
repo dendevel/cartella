@@ -5,6 +5,7 @@ import type { ThemeColors, ThemeDefinition } from '@cartella/shared';
 import { writeJsonAtomic } from '../utils/atomicFile.js';
 import { isValidUuid } from '../utils/uuid.js';
 import { dataRoot } from '../config.js';
+import { resolveWithin } from '../utils/safePath.js';
 
 // E2: persists user-defined (`builtIn: false`) `ThemeDefinition`s, one JSON
 // file per theme, nested under the layout they belong to:
@@ -39,11 +40,11 @@ function isSafeLayoutId(layoutId: string): boolean {
 }
 
 function layoutThemesDir(layoutId: string): string {
-  return join(dataDir(), layoutId);
+  return resolveWithin(dataDir(), layoutId);
 }
 
 function themeFilePath(layoutId: string, themeId: string): string {
-  return join(layoutThemesDir(layoutId), `${themeId}.json`);
+  return resolveWithin(layoutThemesDir(layoutId), `${themeId}.json`);
 }
 
 /** Lists every persisted custom theme for `layoutId`, regardless of how many

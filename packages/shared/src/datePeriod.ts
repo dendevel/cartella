@@ -1,8 +1,24 @@
 import type { DatePeriod, Language } from './types.js';
 
 const ONGOING = /^(heute|present|today|now|jetzt|aktuell|current)$/i;
-const SINCE = /^(seit|since|ab|from)\s+(.+)$/i;
-const RANGE = /^(.+?)\s*(?:--|–|—|\s-\s|-)\s*(.+)$/;
+// `\S` right after `\s+` keeps the match unambiguous (no polynomial
+// backtracking on long runs of whitespace).
+const SINCE = /^(seit|since|ab|from)\s+(\S.*)$/i;
+// Checked in this order at each position, so "--" wins over "-".
+const RANGE_SEPARATORS = ['--', '–', '—', '-'];
+
+/** Splits at the first range separator that has text on both sides. A plain
+ * scan instead of a regex, which avoids backtracking (ReDoS) on long input. */
+function splitRange(value: string): [string, string] | undefined {
+  for (let i = 1; i < value.length; i++) {
+    for (const separator of RANGE_SEPARATORS) {
+      if (!value.startsWith(separator, i)) continue;
+      const rest = value.slice(i + separator.length);
+      if (rest.length > 0) return [value.slice(0, i), rest];
+    }
+  }
+  return undefined;
+}
 
 /** Parses a legacy free-text range ("09/2016--heute", "seit 07/2024",
  * "08/2007--06/2016", "2015") into a `DatePeriod`. */
@@ -11,10 +27,9 @@ export function parseDateRange(text: string): DatePeriod | undefined {
   if (!value) return undefined;
   const since = SINCE.exec(value);
   if (since) return { from: (since[2] ?? '').trim(), current: true, currentStyle: 'since' };
-  const range = RANGE.exec(value);
+  const range = splitRange(value);
   if (range) {
-    const from = range[1] ?? '';
-    const to = range[2] ?? '';
+    const [from, to] = range;
     return ONGOING.test(to.trim())
       ? { from: from.trim(), current: true, currentStyle: 'until' }
       : { from: from.trim(), to: to.trim() };

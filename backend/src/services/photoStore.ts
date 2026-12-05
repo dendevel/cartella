@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { writeFileAtomic } from '../utils/atomicFile.js';
 import { isValidUuid } from '../utils/uuid.js';
 import { dataRoot } from '../config.js';
+import { resolveWithin } from '../utils/safePath.js';
 
 // One profile photo per profile, stored next to its other per-profile data:
 // backend/data/profiles/<profileId>/photo.jpg (or .png). The file name is
@@ -29,7 +30,7 @@ const MIME_TYPES: Record<PhotoFormat, string> = {
 const FORMATS: PhotoFormat[] = ['jpg', 'png'];
 
 function photoPath(profileId: string, format: PhotoFormat): string {
-  return join(dataDir(), profileId, `photo.${format}`);
+  return resolveWithin(dataDir(), profileId, `photo.${format}`);
 }
 
 /** Detects JPEG/PNG from the file's magic bytes -- the only formats

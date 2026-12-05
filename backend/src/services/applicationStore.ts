@@ -16,6 +16,7 @@ import { listAttachments } from './attachmentStore.js';
 import { updateBaseCv } from './profileStore.js';
 import { dataRoot } from '../config.js';
 import { DEFAULT_LAYOUT_ID } from '../layouts/registry.js';
+import { resolveWithin } from '../utils/safePath.js';
 
 // Applications belong to a profile and are stored nested underneath it:
 // backend/data/profiles/<profileId>/applications/<applicationId>.json.
@@ -29,7 +30,7 @@ function dataDir(): string {
 }
 
 function applicationFilePath(profileId: string, applicationId: string): string {
-  return join(dataDir(), profileId, 'applications', `${applicationId}.json`);
+  return resolveWithin(dataDir(), profileId, 'applications', `${applicationId}.json`);
 }
 
 // Fallback when the caller (POST .../applications) omits layout/theme
@@ -104,7 +105,7 @@ export async function listApplications(profileId: string): Promise<Application[]
   if (!isValidUuid(profileId)) return [];
   let fileNames: string[];
   try {
-    fileNames = await readdir(join(dataDir(), profileId, 'applications'));
+    fileNames = await readdir(resolveWithin(dataDir(), profileId, 'applications'));
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw err;

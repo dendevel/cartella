@@ -5,6 +5,7 @@ import type { Attachment } from '@cartella/shared';
 import { writeFileAtomic, writeJsonAtomic } from '../utils/atomicFile.js';
 import { isValidUuid } from '../utils/uuid.js';
 import { dataRoot } from '../config.js';
+import { resolveWithin } from '../utils/safePath.js';
 
 // Attachments belong to a profile and are stored nested underneath it, same
 // layout convention as applicationStore.ts:
@@ -18,15 +19,15 @@ function dataDir(): string {
 }
 
 function attachmentsDir(profileId: string): string {
-  return join(dataDir(), profileId, 'attachments');
+  return resolveWithin(dataDir(), profileId, 'attachments');
 }
 
 function attachmentMetaPath(profileId: string, attachmentId: string): string {
-  return join(attachmentsDir(profileId), `${attachmentId}.json`);
+  return resolveWithin(attachmentsDir(profileId), `${attachmentId}.json`);
 }
 
 function attachmentFilePath(profileId: string, attachmentId: string): string {
-  return join(attachmentsDir(profileId), `${attachmentId}.pdf`);
+  return resolveWithin(attachmentsDir(profileId), `${attachmentId}.pdf`);
 }
 
 /** 10 MB, per D1's acceptance criterion. Enforced both here (defense in

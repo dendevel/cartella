@@ -34,3 +34,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   devcontainer). `npm run dist:*` now stops early when TinyTeX for the
   target is missing instead of building an app without LaTeX, and such an
   app shows a clear message at startup instead of a stack trace.
+
+### Security
+
+- `npm run dev` binds the backend to 127.0.0.1 instead of all network
+  interfaces, so the API is no longer reachable from the local network
+  while developing (set `HOST` to override).
+- All data stores check that file paths stay inside the data directory,
+  as a second line of defense behind the existing ID validation.
+- Parsing free-text date ranges can no longer be slowed down by very long
+  input (ReDoS).
+- Updated test tooling (vitest 5, ws) to versions without known
+  vulnerabilities.

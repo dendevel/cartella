@@ -108,7 +108,7 @@ The repository is an npm workspace:
 ```bash
 npm ci
 npm run seed -w backend   # optional: creates a sample profile "Max Mustermann"
-npm run dev               # backend on http://localhost:4000, frontend on http://localhost:5173
+npm run dev               # backend on http://127.0.0.1:4000, frontend on http://localhost:5173
 ```
 
 In development the data lives in `backend/data/` (ignored by git). Set

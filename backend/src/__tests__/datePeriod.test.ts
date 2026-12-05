@@ -11,6 +11,14 @@ describe('date periods', () => {
     expect(parseDateRange('  ')).toBeUndefined();
   });
 
+  it('parses long hostile input in linear time (no ReDoS)', () => {
+    const started = Date.now();
+    parseDateRange(`a${' '.repeat(50_000)}x`);
+    parseDateRange(`seit${' '.repeat(50_000)}`);
+    parseDateRange(`a${'\t'.repeat(50_000)}-`);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
   it('formats per language', () => {
     expect(formatPeriod({ from: '09/2016', current: true }, 'de')).toBe('09/2016--heute');
     expect(formatPeriod({ from: '09/2016', current: true }, 'en')).toBe('09/2016--present');
