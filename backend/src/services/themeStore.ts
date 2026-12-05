@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { readdir, readFile, unlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { ThemeColors, ThemeDefinition } from '@cartella/shared';
 import { writeJsonAtomic } from '../utils/atomicFile.js';
 import { isValidUuid } from '../utils/uuid.js';
@@ -38,12 +38,26 @@ function isSafeLayoutId(layoutId: string): boolean {
   return SAFE_LAYOUT_ID_REGEX.test(layoutId);
 }
 
+function isPathWithin(baseDir: string, candidatePath: string): boolean {
+  return candidatePath === baseDir || candidatePath.startsWith(`${baseDir}/`);
+}
+
 function layoutThemesDir(layoutId: string): string {
-  return join(dataDir(), layoutId);
+  const themesRoot = resolve(dataDir());
+  const layoutDir = resolve(themesRoot, layoutId);
+  if (!isPathWithin(themesRoot, layoutDir)) {
+    throw new Error(`Refusing to access theme directory outside data root for layout id "${layoutId}"`);
+  }
+  return layoutDir;
 }
 
 function themeFilePath(layoutId: string, themeId: string): string {
-  return join(layoutThemesDir(layoutId), `${themeId}.json`);
+  const layoutDir = layoutThemesDir(layoutId);
+  const filePath = resolve(layoutDir, `${themeId}.json`);
+  if (!isPathWithin(layoutDir, filePath)) {
+    throw new Error(`Refusing to access theme file outside layout directory for ids "${layoutId}" / "${themeId}"`);
+  }
+  return filePath;
 }
 
 /** Lists every persisted custom theme for `layoutId`, regardless of how many
