@@ -125,8 +125,8 @@ npm run typecheck
 ### Building the desktop apps
 
 Releases are built by GitHub Actions ([`release-apps.yml`](.github/workflows/release-apps.yml))
-whenever a GitHub release is published. To build locally, see
-[docs/DESKTOP-APPS.md](docs/DESKTOP-APPS.md).
+whenever a GitHub release is published. How to prepare a release (changelog and version)
+and how to build locally is described in [docs/DESKTOP-APPS.md](docs/DESKTOP-APPS.md).
 
 ## Contributing and security
 

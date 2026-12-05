@@ -12,15 +12,30 @@ installation is needed on the user's machine:
 
 ## Publishing a new version
 
-1. On GitHub, go to **Releases** › *Draft a new release*, create a new tag such as
-   `v0.3.0`, enter a title and click **Publish release**.
-2. The **Build apps** workflow (`.github/workflows/release-apps.yml`) starts
+1. On GitHub, go to *Actions* › **Prepare release** › *Run workflow* and enter
+   `patch`, `minor`, `major` or an exact version such as `1.2.3`
+   ([Semantic Versioning](https://semver.org/): `patch` for fixes only, `minor` for new
+   features, `major` for breaking changes). The workflow moves the entries under
+   `## [Unreleased]` in [CHANGELOG.md](../CHANGELOG.md) into a new
+   `## [X.Y.Z] - date` section, sets the version in `desktop/package.json` and opens a
+   pull request **Release vX.Y.Z**. Locally, `npm run release -- patch` does the same
+   changes without opening a pull request.
+2. Check and merge the pull request. The **Draft release** workflow
+   (`.github/workflows/draft-release.yml`) then creates a draft release `vX.Y.Z` whose
+   notes are that version's changelog entries.
+3. Under **Releases**, open the draft, review it and click **Publish release**. This
+   creates the tag `vX.Y.Z`.
+4. The **Build apps** workflow (`.github/workflows/release-apps.yml`) starts
    automatically. It first runs the tests on Linux, including the LaTeX tests with
    exactly the TinyTeX the app ships. Then it builds on a macOS, a Windows and a Linux
    runner in parallel and runs a smoke test against each finished app: it renders real
    PDFs with the bundled Node and TeX. The app version is taken from the tag.
-3. After about 20–30 minutes the `.dmg`, `.exe`, `.deb` and the installation guides are
+5. After about 20–30 minutes the `.dmg`, `.exe`, `.deb` and the installation guides are
    attached to the release as downloads.
+
+**Prepare release** can only open the pull request when *Settings* › *Actions* ›
+*General* › *Allow GitHub Actions to create and approve pull requests* is on. Otherwise
+it still pushes the branch `release/vX.Y.Z` and links to it in the run summary.
 
 For a test build without a release: *Actions* › **Build apps** › *Run workflow*. The
 version then comes from `desktop/package.json`, and the files are only available as

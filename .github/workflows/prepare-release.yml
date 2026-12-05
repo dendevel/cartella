@@ -1,0 +1,71 @@
+# Prepares a release: Actions > "Prepare release" > Run workflow.
+#
+# Moves the "Unreleased" entries of CHANGELOG.md into a new
+# "## [X.Y.Z] - date" section, sets the desktop app version and opens a pull
+# request "Release vX.Y.Z". Merging it makes "Draft release"
+# (draft-release.yml) create a draft GitHub release with these changelog
+# entries as notes; publishing that draft starts "Build apps".
+#
+# Opening the pull request needs Settings > Actions > General >
+# "Allow GitHub Actions to create and approve pull requests". Without it the
+# branch is still pushed and the run summary links to it.
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'patch, minor, major or an exact version such as 1.2.3'
+        required: true
+        default: patch
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update changelog and version
+        id: prepare
+        run: |
+          version="$(node scripts/release.mjs prepare "$INPUT_VERSION")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+
+      - name: Open pull request
+        run: |
+          branch="release/v$VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898237+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -am "Release v$VERSION"
+          git push -u origin "$branch"
+
+          {
+            echo "Moves the Unreleased changelog entries to v$VERSION and sets the app version."
+            echo "After merging, publish the draft release \`v$VERSION\` to build the apps."
+            echo
+            echo '## Changes in this release'
+            echo
+            node scripts/release.mjs notes "$VERSION"
+          } > "$RUNNER_TEMP/body.md"
+
+          if ! gh pr create --base main --head "$branch" --title "Release v$VERSION" --body-file "$RUNNER_TEMP/body.md"; then
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+            echo "::warning::Could not open the pull request. Open it here: $url"
+            echo "Open the release pull request: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
