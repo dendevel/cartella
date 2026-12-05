@@ -14,7 +14,8 @@
     "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend && npm run typecheck -w desktop",
     "dist:mac": "npm run dist:mac -w desktop",
     "dist:win": "npm run dist:win -w desktop",
-    "dist:linux": "npm run dist:linux -w desktop"
+    "dist:linux": "npm run dist:linux -w desktop",
+    "release": "node scripts/release.mjs prepare"
   },
   "devDependencies": {
     "concurrently": "^9.2.5"

@@ -1,0 +1,49 @@
+# Creates a draft GitHub release whenever main gets a CHANGELOG.md whose newest
+# version ("## [X.Y.Z] - date") has no release yet, usually by merging the
+# pull request from "Prepare release". The release notes are that version's
+# changelog entries; an existing draft gets its notes and target refreshed.
+#
+# The draft is published by hand (Releases > Edit > Publish release), which
+# creates the tag vX.Y.Z and starts "Build apps" (release-apps.yml).
+# Releases created by this workflow's token cannot start other workflows, so
+# the release stays a draft until a person publishes it.
+name: Draft release
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draft-release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create or update the draft release
+        run: |
+          version="$(node scripts/release.mjs latest)"
+          tag="v$version"
+          node scripts/release.mjs notes "$version" > "$RUNNER_TEMP/notes.md"
+
+          if draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [ "$draft" = true ]; then
+              gh release edit "$tag" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md"
+              echo "Updated draft release $tag" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Release $tag is already published, nothing to do."
+            fi
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+            echo "Created draft release $tag: publish it to build the apps." >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

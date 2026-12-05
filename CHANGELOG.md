@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Local desktop builds: `prepare-tinytex.sh` works with macOS's stock bash
+  and replaces a TinyTeX staged for another platform (e.g. in the Linux
+  devcontainer). `npm run dist:*` now stops early when TinyTeX for the
+  target is missing instead of building an app without LaTeX, and such an
+  app shows a clear message at startup instead of a stack trace (#19).
+
+### Security
+
+- `npm run dev` binds the backend to 127.0.0.1 instead of all network
+  interfaces, so the API is no longer reachable from the local network
+  while developing (set `HOST` to override) (#24).
+- All data stores check that file paths stay inside the data directory,
+  as a second line of defense behind the existing ID validation (#24).
+- Parsing free-text date ranges can no longer be slowed down by very long
+  input (ReDoS) (#24).
+- Updated test tooling (vitest 5, ws) to versions without known
+  vulnerabilities (#21, #24).
+
+## [1.0.0] - 2026-11-25
+
 ### Added
 
 - Guide for creating your own CV layouts, with an example layout
@@ -29,20 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Layout manifest validation with zod 4: theme colors were no longer typed
   correctly, which broke the backend and desktop builds (#16).
-- Local desktop builds: `prepare-tinytex.sh` works with macOS's stock bash
-  and replaces a TinyTeX staged for another platform (e.g. in the Linux
-  devcontainer). `npm run dist:*` now stops early when TinyTeX for the
-  target is missing instead of building an app without LaTeX, and such an
-  app shows a clear message at startup instead of a stack trace.
 
-### Security
-
-- `npm run dev` binds the backend to 127.0.0.1 instead of all network
-  interfaces, so the API is no longer reachable from the local network
-  while developing (set `HOST` to override).
-- All data stores check that file paths stay inside the data directory,
-  as a second line of defense behind the existing ID validation.
-- Parsing free-text date ranges can no longer be slowed down by very long
-  input (ReDoS).
-- Updated test tooling (vitest 5, ws) to versions without known
-  vulnerabilities.
+[Unreleased]: https://github.com/dendevel/cartella/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/dendevel/cartella/releases/tag/v1.0.0
